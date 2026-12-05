@@ -353,10 +353,15 @@ def insert_row(obj):
         click.echo(f"\nInserted successfully.\n")
         click.echo(result)
 
-@cli.group("upsert", no_args_is_help=False)
+@cli.group("upsert", no_args_is_help=True)
 @click.pass_obj
 def upsert(obj):
-    """Upsert entities (insert or update)"""
+    """
+    Upsert entities from file or prompt.
+
+    USAGE:
+        milvus_cli > upsert <file|row> [OPTIONS]
+    """
     pass
 
 @upsert.command("file")
