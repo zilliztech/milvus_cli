@@ -96,6 +96,7 @@ class Completer(object):
             "privilege_group",
         ],
         "exit": [],
+        "quit": [],
         "get": [],
         "help": [],
         "history": ["clear"],
@@ -119,7 +120,6 @@ class Completer(object):
         "load": ["collection", "partition"],
         "query": [],
         "query_iterator": [],
-        "get": [],
         "release": ["collection", "partition"],
         "search": [],
         "search_iterator": [],
@@ -163,7 +163,6 @@ class Completer(object):
         "alter": ["collection_properties", "collection_field", "database", "index_properties"],
         "update": ["password", "resource_group"],
         "transfer": ["replica"],
-        "history": [],
         "run_analyzer": [],
         "optimize": [],
         "refresh_load": [],
@@ -268,8 +267,23 @@ class Completer(object):
         except Exception:
             return []
 
+    def complete_help(self, args):
+        """Complete `help [--all | -a | <command> [subcommand]]`."""
+        top_candidates = ["--all", "-a"] + sorted(self.CMDS_DICT.keys())
+        if not args:
+            return [c + " " for c in top_candidates]
+        if len(args) == 1:
+            return self._complete_2nd_level(top_candidates, args[0])
+        if len(args) == 2:
+            sub_cmds = self.CMDS_DICT.get(args[0], [])
+            if sub_cmds:
+                return self._complete_2nd_level(sorted(sub_cmds), args[1])
+        return []
+
     def createCompleteFuncs(self, cmdDict):
         for cmd in cmdDict:
+            if hasattr(self, f"complete_{cmd}"):
+                continue
             sub_cmds = cmdDict[cmd]
             complete_example = self.makeComplete(cmd, sub_cmds)
             setattr(self, "complete_%s" % cmd, complete_example)
@@ -407,6 +421,7 @@ msgTemp = Template(
 Milvus cli version: ${cli}
 Pymilvus version: ${py}
 
+Type 'help' for commands, 'help <command>' for details, 'Tab' to autocomplete, or 'exit' to quit.
 Learn more: https://github.com/zilliztech/milvus_cli.
 
 """

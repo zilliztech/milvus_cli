@@ -5,7 +5,7 @@ from prompt_toolkit.styles import Style
 
 # Milvus CLI commands for syntax highlighting
 COMMANDS = {
-    "connect", "exit", "help", "clear", "version", "server_version",
+    "connect", "exit", "quit", "help", "clear", "version", "server_version",
     "show", "set", "list", "create", "delete", "rename", "load", "release",
     "use", "search", "query", "insert", "upsert", "grant", "revoke",
     "flush", "flush_all", "compact", "truncate", "bulk_insert", "history",
