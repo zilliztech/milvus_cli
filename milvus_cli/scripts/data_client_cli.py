@@ -1111,6 +1111,8 @@ def search(obj, collectionName_opt, annsField_opt, vector_json, limit_opt):
         search_parameters = IndexTypesMap[index_type]["search_parameters"]
         params = []
         for parameter in search_parameters:
+            if parameter == "metric_type":
+                continue
             paramInput = click.prompt(f"Search parameter {parameter}'s value")
             params += [f"{parameter}:{paramInput}"]
     else:

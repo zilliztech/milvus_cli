@@ -2,8 +2,51 @@
 import csv
 import json
 import os
+from typing import Any, Dict, List
+from unittest.mock import Mock, patch
 
 import pytest
+from click.testing import CliRunner
+
+from milvus_cli.scripts.data_client_cli import search
+
+
+@pytest.mark.parametrize(
+    ("index_type", "index_answers", "expected_params"),
+    [
+        ("FLAT", [], {"metric_type": "L2"}),
+        ("IVF_FLAT", ["7"], {"metric_type": "L2", "params": {"nprobe": 7}}),
+    ],
+)
+def test_interactive_search_uses_index_metric(
+    cli_runner: CliRunner,
+    index_type: str,
+    index_answers: List[str],
+    expected_params: Dict[str, Any],
+) -> None:
+    """Use the index metric and prompt only for its search parameters."""
+    client = Mock()
+    client.collection.list_collections.return_value = ["products"]
+    client.collection.list_field_names.return_value = ["embedding"]
+    client.collection.list_fields_info.return_value = [
+        {"name": "embedding", "type": "FLOAT_VECTOR", "isFunctionOut": False}
+    ]
+    client.index.list_indexes.return_value = [
+        {"field_name": "embedding", "index_type": index_type, "metric_type": "L2"}
+    ]
+    client.data.search.return_value = []
+
+    answers = [
+        "products", "embedding", "[0.1, 0.2]", *index_answers, "", -1, 2, "", "", "", 0
+    ]
+    with patch("click.prompt", side_effect=answers) as prompt:
+        result = cli_runner.invoke(search, obj=client)
+
+    prompts = [call.args[0] for call in prompt.call_args_list]
+    assert "Search parameter metric_type's value" not in prompts
+    assert result.exit_code == 0, result.output
+    client.data.search.assert_called_once()
+    assert client.data.search.call_args.args[1]["param"] == expected_params
 
 
 class TestSearchQuery:
